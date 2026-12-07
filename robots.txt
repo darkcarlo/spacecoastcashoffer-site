@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://spacecoastcashoffer.com/sitemap.xml
