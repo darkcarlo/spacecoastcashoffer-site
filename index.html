@@ -258,6 +258,7 @@ footer h3{color:#fff;font-size:16px;margin-bottom:10px}
         <div class="sl"><label for="s-price">What your house could sell for with an agent <output id="v-price"></output></label><input id="s-price" type="range" min="100000" max="800000" step="5000" value="300000"><small>The price after it's fixed up and shown to buyers.</small></div>
         <div class="sl"><label for="s-rep">Repairs needed before listing <output id="v-rep"></output></label><input id="s-rep" type="range" min="0" max="120000" step="1000" value="20000"><small>Roof, AC, paint, flooring, cleanup: what buyers or inspectors would ask for.</small></div>
         <div class="sl"><label for="s-mo">Months until it's sold and closed <output id="v-mo"></output></label><input id="s-mo" type="range" min="1" max="12" step="1" value="4"><small>Repairs + time on the market + buyer's loan approval.</small></div>
+        <div class="sl"><label for="s-insp">Price cut after the buyer's inspection <output id="v-insp"></output></label><input id="s-insp" type="range" min="0" max="10" step="0.5" value="2"><small>Buyers inspect after signing and come back asking for a lower price or repair credits: old roof, AC, wiring, leaks. Older houses usually get hit harder.</small></div>
         <details class="adv"><summary>Adjust fees and monthly costs</summary>
           <div class="sl"><label for="s-com">Agent commission <output id="v-com"></output></label><input id="s-com" type="range" min="0" max="7" step="0.5" value="6"></div>
           <div class="sl"><label for="s-clo">Seller closing costs <output id="v-clo"></output></label><input id="s-clo" type="range" min="0" max="5" step="0.5" value="2"><small>Title, doc stamps and fees paid by the seller.</small></div>
@@ -276,13 +277,14 @@ footer h3{color:#fff;font-size:16px;margin-bottom:10px}
     </div>
     <div class="explain">
       <div><h3>1. Start from the sale price</h3><p>The price an agent puts on the listing. It's the number everyone talks about, but it's not what lands in your bank account.</p></div>
-      <div><h3>2. Subtract what selling really costs</h3><p>Commission and closing costs come off the top. Then the repairs buyers and inspectors ask for, plus every month of mortgage, taxes, insurance and utilities until closing day.</p></div>
+      <div><h3>2. Subtract what selling really costs</h3><p>Commission and closing costs come off the top. Then the repairs to get it listed, the price cut most buyers ask for after their inspection, and every month of mortgage, taxes, insurance and utilities until closing day.</p></div>
       <div><h3>3. Compare that with a cash offer</h3><p>A cash sale has no commission, no repairs and a closing date you choose. If our offer is close to what you'd keep by listing, cash is usually the faster and surer route.</p></div>
     </div>
     <div class="read-calc">
       <h3>How to read your result</h3>
       <p><strong>"What you'd keep"</strong> is the sale price minus everything in step 2. It's an estimate before paying off any mortgage, the same way a cash offer is.</p>
       <p><strong>The break-even offer</strong> is the cash offer that would leave you the same money as listing. Any offer near that number means you get the same result without the repairs, showings, open houses and months of waiting.</p>
+      <p><strong>The inspection is where deals shrink.</strong> The agreed price isn't final. After signing, the buyer's inspector goes through the house, and in Florida a roof over 15 years, an old AC or outdated wiring can make insurance hard to get. Buyers then ask for a lower price or credits, typically 1–5% and more on older homes, or walk away and you start over. We buy as-is: the number we agree on is the number you get.</p>
       <p><strong>Time matters more than most people think.</strong> On a $300,000 house, every extra month on the market at $1,500 in holding costs is $1,500 gone. Four months is $6,000, and that's before a buyer's inspection asks for another round of repairs or their loan falls through and the clock restarts.</p>
       <p><strong>When the numbers say list, list.</strong> If your house is in good shape and there's a big gap between what you'd keep and a cash offer, an agent is probably the better choice. We'll tell you that on the phone.</p>
     </div>
@@ -391,16 +393,16 @@ footer h3{color:#fff;font-size:16px;margin-bottom:10px}
 {
   const $=id=>document.getElementById(id);
   const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
-  const ids=['price','rep','mo','com','clo','hold'];
-  const fmt={price:usd,rep:usd,hold:v=>usd(v)+'/mo',mo:v=>v+(v==1?' month':' months'),com:v=>v+'%',clo:v=>v+'%'};
-  const cols={com:'#E07A5F',clo:'#F2A65A',rep:'#9B7BD0',hold:'#6FA8DC',keep:'#D4AF37'};
+  const ids=['price','rep','mo','insp','com','clo','hold'];
+  const fmt={price:usd,rep:usd,hold:v=>usd(v)+'/mo',mo:v=>v+(v==1?' month':' months'),com:v=>v+'%',clo:v=>v+'%',insp:v=>v+'%'};
+  const cols={com:'#E07A5F',clo:'#F2A65A',rep:'#9B7BD0',hold:'#6FA8DC',insp:'#C4577A',keep:'#D4AF37'};
   function paint(el){const p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--p',p+'%')}
   function calc(){
     const v={};ids.forEach(k=>{const el=$('s-'+k);v[k]=+el.value;$('v-'+k).textContent=fmt[k](v[k]);paint(el)});
-    const com=v.price*v.com/100, clo=v.price*v.clo/100, hold=v.mo*v.hold, rep=v.rep;
-    const keep=Math.max(0,v.price-com-clo-hold-rep);
+    const insp=v.price*v.insp/100, sold=v.price-insp, com=sold*v.com/100, clo=sold*v.clo/100, hold=v.mo*v.hold, rep=v.rep;
+    const keep=Math.max(0,v.price-insp-com-clo-hold-rep);
     $('o-net').textContent=usd(keep);
-    const parts=[['keep','You keep',keep],['com','Commission',com],['clo','Closing costs',clo],['rep','Repairs',rep],['hold','Holding ('+v.mo+' mo)',hold]];
+    const parts=[['keep','You keep',keep],['insp','Inspection price cut',insp],['com','Commission',com],['clo','Closing costs',clo],['rep','Repairs',rep],['hold','Holding ('+v.mo+' mo)',hold]];
     $('o-bar').innerHTML=parts.map(([k,,n])=>'<span style="width:'+(n/v.price*100)+'%;background:'+cols[k]+'"></span>').join('');
     $('o-legend').innerHTML=parts.map(([k,l,n])=>'<span><i style="background:'+cols[k]+'"></i>'+l+'</span><b>'+(k=='keep'?'':'− ')+usd(n)+'</b>').join('');
     const pct=Math.round(keep/v.price*100);
